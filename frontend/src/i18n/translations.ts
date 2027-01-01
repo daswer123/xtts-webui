@@ -68,6 +68,8 @@ export const translations = {
       downloadWav: 'Download WAV',
       hideParams: 'Hide panel',
       showParams: 'Parameters',
+      historyShort: 'History',
+      closeSheet: 'Done',
     },
     player: {
       noTrack: 'Ready to play — select a voice preview or synthesize a track',
@@ -257,6 +259,8 @@ export const translations = {
       downloadWav: 'Скачать WAV',
       hideParams: 'Свернуть',
       showParams: 'Параметры',
+      historyShort: 'История',
+      closeSheet: 'Готово',
     },
     player: {
       noTrack: 'Готов к воспроизведению — выберите голос или озвучьте текст',

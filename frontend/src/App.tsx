@@ -140,7 +140,7 @@ export const App: React.FC = () => {
         onSwitchMode={handleSwitchMode}
       />
 
-      <main className="flex-1 pb-6">
+      <main className="flex-1 pb-8 md:pb-6">
         {activeTab === 'studio' && (
           <StudioView
             voices={voices}

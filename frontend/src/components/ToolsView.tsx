@@ -105,14 +105,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
   ];
 
   return (
-    <div className="mx-auto max-w-[1300px] space-y-4 p-4">
-      <div className="rounded-xl border border-[#242936] bg-[#13161d] p-4">
+    <div className="mx-auto max-w-[1300px] space-y-3.5 sm:space-y-4 p-3 sm:p-4">
+      <div className="rounded-xl border border-[#242936] bg-[#13161d] p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-base font-semibold text-zinc-100">{t.tools.title}</h1>
             <p className="mt-0.5 text-xs text-zinc-400">{t.tools.subtitle}</p>
           </div>
-          <div className="flex items-center gap-1 rounded-lg border border-[#252b39] bg-[#0e1117] p-1">
+          <div className="flex w-full sm:w-auto items-center gap-1 overflow-x-auto no-scrollbar rounded-lg border border-[#252b39] bg-[#0e1117] p-1">
             {tabs.map((item) => (
               <button
                 key={item.id}
@@ -122,7 +122,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
                   setTab(item.id);
                   setResult(null);
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
+                className={`flex min-h-[38px] sm:min-h-0 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                   tab === item.id
                     ? 'bg-indigo-500/20 text-cyan-200 ring-1 ring-indigo-400/35'
                     : 'text-zinc-400 hover:text-zinc-200'
@@ -146,12 +146,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
             </label>
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="flex cursor-pointer items-center justify-between rounded-lg border border-dashed border-[#2c3345] bg-[#0f1218] px-4 py-3 hover:border-cyan-400/50"
+              className="flex cursor-pointer flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-dashed border-[#2c3345] bg-[#0f1218] px-3.5 sm:px-4 py-3 hover:border-cyan-400/50"
             >
-              <div className="flex items-center gap-3">
-                <Upload className="h-4 w-4 text-indigo-400" />
-                <div>
-                  <p className="text-xs font-medium text-zinc-200">{sourceFileName}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <Upload className="h-4 w-4 shrink-0 text-indigo-400" />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-medium text-zinc-200">{sourceFileName}</p>
                   <p className="text-[11px] text-zinc-500">{t.tools.dropAudio}</p>
                 </div>
               </div>
@@ -161,7 +161,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
                   e.stopPropagation();
                   setSourceFileName('demo_interview_clip.wav');
                 }}
-                className="rounded-md border border-[#2a3142] bg-[#171c27] px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white cursor-pointer"
+                className="min-h-[36px] sm:min-h-0 shrink-0 rounded-md border border-[#2a3142] bg-[#171c27] px-2.5 py-1 text-[11px] text-zinc-300 hover:text-white cursor-pointer"
               >
                 {t.tools.useDemoSample}
               </button>
@@ -210,7 +210,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
 
               {v2vEngine === 'rvc' ? (
                 <>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-[11px] text-zinc-400">
                         {t.tools.rvcModel}
@@ -242,7 +242,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
                       </select>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <div className="mb-1 flex justify-between text-[11px]">
                         <span className="text-zinc-400">{t.tools.pitchShift}</span>
@@ -305,7 +305,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
                   className="accent-cyan-400"
                 />
               </label>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <div className="mb-1 flex justify-between text-[11px]">
                     <span className="text-zinc-400">{t.tools.nfeSteps}</span>
@@ -342,7 +342,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
 
           {tab === 'translate' && (
             <div className="space-y-3 text-xs">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-[11px] text-zinc-400">
                     {t.tools.sourceLang}
@@ -477,7 +477,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ capabilities, voices, onPl
             )}
           </div>
 
-          <div className="mt-6 rounded-lg border border-[#222735] bg-[#0e1117] p-3 font-mono text-[11px] text-zinc-400">
+          <div className="mt-6 rounded-lg border border-[#222735] bg-[#0e1117] p-3 font-mono text-[11px] text-zinc-400 break-words">
             <span className="text-zinc-500">/api/v2/health capabilities: </span>
             rvc={String(capabilities.rvc)} · openvoice={String(capabilities.openvoice)} · resemble=
             {String(capabilities.resemble)} · translate={String(capabilities.translate)}

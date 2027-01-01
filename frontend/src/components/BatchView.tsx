@@ -94,15 +94,15 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
   const hasRetryable = items.some((i) => i.status === 'error' || i.status === 'cancelled');
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-4 p-4">
+    <div className="mx-auto max-w-[1400px] space-y-3.5 sm:space-y-4 p-3 sm:p-4">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-[#242936] bg-[#13161d] p-4">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3 sm:gap-4 rounded-xl border border-[#242936] bg-[#13161d] p-3.5 sm:p-4">
+        <div className="min-w-0">
           <h1 className="text-base font-semibold text-zinc-100">{t.batch.title}</h1>
           <p className="mt-0.5 text-xs text-zinc-400">{t.batch.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -110,7 +110,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
               setJobStatus('idle');
               setZipUrl(undefined);
             }}
-            className="rounded-lg border border-[#2a3142] bg-[#161b26] px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer"
+            className="min-h-[38px] sm:min-h-0 flex-1 sm:flex-none rounded-lg border border-[#2a3142] bg-[#161b26] px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer"
           >
             {t.batch.addSampleFiles}
           </button>
@@ -119,7 +119,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
             <button
               type="button"
               onClick={handleCancel}
-              className="flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-3.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/25 cursor-pointer"
+              className="flex min-h-[38px] sm:min-h-0 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-3.5 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/25 cursor-pointer"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
               <span>{t.batch.cancelBatch}</span>
@@ -129,7 +129,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
               type="button"
               disabled={!items.length}
               onClick={() => handleStart(false)}
-              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-1.5 text-xs font-semibold text-[#0a0c10] hover:brightness-110 disabled:opacity-40 cursor-pointer"
+              className="flex min-h-[38px] sm:min-h-0 flex-1 sm:flex-none items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-1.5 text-xs font-semibold text-[#0a0c10] hover:brightness-110 disabled:opacity-40 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               <span>{t.batch.startBatch}</span>
@@ -140,7 +140,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
             <button
               type="button"
               onClick={() => handleStart(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+              className="flex min-h-[38px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>{t.batch.retryFailed}</span>
@@ -151,7 +151,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
             <a
               href={zipUrl}
               download="xtts-batch-output.zip"
-              className="flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
+              className="flex min-h-[38px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25"
             >
               <Archive className="h-3.5 w-3.5" />
               <span>{t.batch.downloadZip}</span>
@@ -194,7 +194,7 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
         </div>
 
         <div className="space-y-3 rounded-xl border border-[#242936] bg-[#13161d] p-4 lg:col-span-5">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-[11px] text-zinc-400">{t.batch.voice}</label>
               <select
@@ -245,13 +245,13 @@ export const BatchView: React.FC<BatchViewProps> = ({ voices, onPlayTrack }) => 
 
       {/* Queue List */}
       <div className="rounded-xl border border-[#242936] bg-[#13161d]">
-        <div className="flex items-center justify-between border-b border-[#242936] px-4 py-3">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242936] px-3.5 sm:px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
               SSE Queue ({items.length})
             </span>
             <div className="flex items-center gap-2">
-              <div className="h-1.5 w-32 overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-1.5 w-20 sm:w-32 overflow-hidden rounded-full bg-zinc-800">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all"
                   style={{ width: `${overallProgress}%` }}

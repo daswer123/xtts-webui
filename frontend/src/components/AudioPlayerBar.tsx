@@ -81,7 +81,7 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
   const peaks = track?.peaks?.length ? track.peaks : Array.from({ length: 64 }, () => 0.16);
 
   return (
-    <footer className="sticky bottom-0 z-30 border-t border-[#242936] bg-[#10131a]/95 backdrop-blur-md">
+    <footer className="sticky bottom-0 z-30 border-t border-[#242936] bg-[#10131a]/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
       <audio
         ref={audioRef}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
@@ -93,51 +93,81 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
         onEnded={() => setPlaying(false)}
       />
 
-      <div className="mx-auto flex max-w-[1600px] items-center gap-4 px-4 py-2.5">
-        {/* Play button */}
-        <button
-          type="button"
-          disabled={!track}
-          onClick={togglePlay}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
-            track
-              ? 'bg-gradient-to-tr from-indigo-500 to-cyan-400 text-[#0b0d12] shadow-lg shadow-cyan-500/20 hover:brightness-110'
-              : 'bg-[#1a1f2b] text-zinc-600 cursor-not-allowed'
-          }`}
-          aria-label={playing ? 'Pause' : 'Play'}
-        >
-          {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 translate-x-0.5 fill-current" />}
-        </button>
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-3 py-2 md:flex-row md:items-center md:gap-4 md:px-4 md:py-2.5">
+        {/* Row 1 on mobile / Left group on desktop: Play + Track info + Mobile compact actions */}
+        <div className="flex items-center gap-3 md:contents">
+          {/* Play button */}
+          <button
+            type="button"
+            disabled={!track}
+            onClick={togglePlay}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all cursor-pointer ${
+              track
+                ? 'bg-gradient-to-tr from-indigo-500 to-cyan-400 text-[#0b0d12] shadow-lg shadow-cyan-500/20 hover:brightness-110'
+                : 'bg-[#1a1f2b] text-zinc-600 cursor-not-allowed'
+            }`}
+            aria-label={playing ? 'Pause' : 'Play'}
+          >
+            {playing ? (
+              <Pause className="h-4 w-4 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 translate-x-0.5 fill-current" />
+            )}
+          </button>
 
-        {/* Track info */}
-        <div className="min-w-0 w-44 sm:w-56 shrink-0">
-          {track ? (
-            <>
-              <div className="flex items-center gap-1.5">
-                <p className="truncate text-xs font-medium text-zinc-100">{track.title}</p>
-                {isStreaming && (
-                  <span className="inline-flex items-center gap-1 rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] text-cyan-300">
-                    <Radio className="h-2.5 w-2.5 animate-pulse" />
-                    {t.player.liveStream}
-                  </span>
-                )}
-              </div>
-              <p className="truncate text-[11px] text-zinc-400">
-                {track.voice_name} · <span className="font-mono uppercase">{track.language}</span>
-              </p>
-            </>
-          ) : (
-            <p className="truncate text-xs text-zinc-500">{t.player.noTrack}</p>
-          )}
+          {/* Track info */}
+          <div className="min-w-0 flex-1 md:w-56 md:flex-none md:shrink-0">
+            {track ? (
+              <>
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-xs font-medium text-zinc-100">{track.title}</p>
+                  {isStreaming && (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] text-cyan-300">
+                      <Radio className="h-2.5 w-2.5 animate-pulse" />
+                      {t.player.liveStream}
+                    </span>
+                  )}
+                </div>
+                <p className="truncate text-[11px] text-zinc-400">
+                  {track.voice_name} · <span className="font-mono uppercase">{track.language}</span>
+                </p>
+              </>
+            ) : (
+              <p className="truncate text-xs text-zinc-500">{t.player.noTrack}</p>
+            )}
+          </div>
+
+          {/* Mobile quick actions (speed + download) */}
+          <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => setRate((r) => (r >= 1.5 ? 0.75 : Number((r + 0.25).toFixed(2))))}
+              className="flex h-9 items-center rounded-lg border border-[#242936] bg-[#141821] px-2 font-mono text-[11px] text-zinc-300 hover:border-zinc-600 cursor-pointer tabular-nums"
+              title={t.player.speed}
+            >
+              {rate}x
+            </button>
+            {track && (
+              <a
+                href={track.audio_url}
+                download={`${track.id}.wav`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#2a3142] bg-[#161b26] text-zinc-200 transition-colors hover:border-cyan-400/50 hover:text-cyan-200"
+                aria-label={t.player.download}
+                title={t.player.download}
+              >
+                <Download className="h-4 w-4" />
+              </a>
+            )}
+          </div>
         </div>
 
-        {/* Interactive Waveform */}
-        <div className="flex flex-1 items-center gap-3 min-w-0">
-          <span className="font-mono text-[11px] text-zinc-400 tabular-nums w-9 text-right">
+        {/* Row 2 on mobile / Center on desktop: Interactive Waveform */}
+        <div className="flex flex-1 items-center gap-2 sm:gap-3 min-w-0">
+          <span className="font-mono text-[11px] text-zinc-400 tabular-nums w-8 sm:w-9 text-right shrink-0">
             {formatTime(currentTime)}
           </span>
           <div
-            className="group relative flex h-10 flex-1 items-center gap-[2px] rounded-lg bg-[#141821] px-2 cursor-pointer ring-1 ring-[#232836]"
+            className="group relative flex h-8 md:h-10 flex-1 items-center gap-[1.5px] sm:gap-[2px] rounded-lg bg-[#141821] px-2 cursor-pointer ring-1 ring-[#232836] touch-none"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               handleSeek((e.clientX - rect.left) / rect.width);
@@ -164,12 +194,12 @@ export const AudioPlayerBar: React.FC<AudioPlayerBarProps> = ({
               );
             })}
           </div>
-          <span className="font-mono text-[11px] text-zinc-500 tabular-nums w-9">
+          <span className="font-mono text-[11px] text-zinc-500 tabular-nums w-8 sm:w-9 shrink-0">
             {formatTime(totalDur)}
           </span>
         </div>
 
-        {/* Speed, Volume & Download */}
+        {/* Desktop Speed, Volume & Download */}
         <div className="hidden items-center gap-2.5 md:flex">
           <button
             type="button"

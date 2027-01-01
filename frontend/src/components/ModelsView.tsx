@@ -42,19 +42,19 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-[1300px] space-y-4 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#242936] bg-[#13161d] p-4">
-        <div>
+    <div className="mx-auto max-w-[1300px] space-y-3.5 sm:space-y-4 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 rounded-xl border border-[#242936] bg-[#13161d] p-3.5 sm:p-4">
+        <div className="min-w-0">
           <h1 className="text-base font-semibold text-zinc-100">{t.models.title}</h1>
           <p className="mt-0.5 text-xs text-zinc-400">{t.models.subtitle}</p>
         </div>
 
-        <div>
+        <div className="w-full sm:w-auto">
           <button
             type="button"
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-[#0a0c10] hover:brightness-110 disabled:opacity-50 cursor-pointer"
+            className="flex min-h-[40px] sm:min-h-0 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-[#0a0c10] hover:brightness-110 disabled:opacity-50 cursor-pointer"
           >
             {importing ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -143,7 +143,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({
                     type="button"
                     disabled={isSwitching}
                     onClick={() => handleActivate(model.id)}
-                    className="flex items-center gap-1.5 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/25 cursor-pointer"
+                    className="flex min-h-[38px] sm:min-h-0 items-center gap-1.5 rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-500/25 cursor-pointer"
                   >
                     {isSwitching && <Loader2 className="h-3 w-3 animate-spin" />}
                     <span>{isSwitching ? t.models.activating : t.models.activate}</span>
