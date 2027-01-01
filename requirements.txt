@@ -1,8 +1,12 @@
-﻿gradio==4.43.0
-torch==2.1.1
-torchaudio==2.1.1
-faster-whisper==1.0.1
-coqui-tts[languages]==0.24.2
+﻿# Install PyTorch + torchaudio matching your CUDA version (or CPU) first:
+#   CUDA 12.4: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+#   CUDA 12.8 (RTX 50xx): pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+#   CPU only:  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+gradio>=4.43.0,<5
+faster-whisper>=1.0.1
+coqui-tts[languages]>=0.24.2
+transformers>=4.36.2,<5
 pypinyin
 hangul_romanize
 langid
@@ -14,19 +18,19 @@ soundfile
 cutlet
 fugashi[unidic-lite]
 loguru
-omegaconf==2.3.0
-resampy==0.4.2
-tabulate==0.8.10
+omegaconf>=2.3.0
+resampy>=0.4.2
+tabulate>=0.9.0
 requests
+packaging
+tqdm
 faiss-cpu
 pyworld
 torchcrepe
 praat-parselmouth>=0.4.2
 translators
 spacy>=3.2.0
-transformers==4.36.2
 deepl
-requests
 pysubs2
 whisperx
 silero-tts

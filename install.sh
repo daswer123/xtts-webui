@@ -1,15 +1,19 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Create a Python virtual environment
-python -m venv venv
-# Activate the virtual environment
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+TORCH_INDEX_URL="${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu124}"
+
+"$PYTHON_BIN" -m venv venv
+# shellcheck disable=SC1091
 source venv/bin/activate
 
-# Install other dependencies from requirements.txt
+python -m pip install --upgrade pip
+
+echo "Installing PyTorch from $TORCH_INDEX_URL (override via TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128 or .../cpu)..."
+pip install torch torchaudio --index-url "$TORCH_INDEX_URL"
+
+echo "Installing XTTS-WebUI dependencies..."
 pip install -r requirements.txt
-pip install torch==2.1.1+cu118 torchaudio==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118
 
-echo "Install deepspeed for Linux for python 3.10.x and CUDA 11.8"
-python scripts/modeldownloader.py
-
-echo "Install complete."
+echo "Install complete. Run ./start_xtts_webui.sh to launch."

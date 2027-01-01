@@ -1,13 +1,17 @@
 @echo off
+setlocal
 
 python -m venv venv
-call venv/scripts/activate
+call venv\Scripts\activate.bat
 
-pip install -r .\requirements.txt
-pip install torch==2.1.1+cu118 torchaudio==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install --upgrade pip
 
-@Echo Install deepspeed for windows for python 3.10.x and CUDA 11.8
-python scripts/modeldownloader.py
+echo Installing PyTorch (CUDA 12.4 by default; edit index-url for cu128 on RTX 50xx or cpu)...
+pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
 
-echo Install complete.
+echo Installing XTTS-WebUI dependencies...
+pip install -r requirements.txt
+
+echo.
+echo Install complete. Run start_xtts_webui.bat to launch.
 pause

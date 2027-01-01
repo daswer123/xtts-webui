@@ -1,9 +1,9 @@
 @echo off
+setlocal
 
-SET TEMP=temp
+set TEMP=temp
+call venv\Scripts\activate.bat
 
-call venv/scripts/activate
-
-python app.py --deepspeed --rvc
+python app.py %*
 
 pause
