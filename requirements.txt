@@ -1,4 +1,4 @@
-﻿# Install PyTorch + torchaudio matching your CUDA version (or CPU) first:
+# Install PyTorch + torchaudio matching your CUDA version (or CPU) first:
 #   CUDA 12.4:            pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu124
 #   CUDA 12.8 (RTX 50xx): pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu128
 #   CPU only:             pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu

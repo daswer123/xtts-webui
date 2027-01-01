@@ -10,7 +10,7 @@ Você não precisa de nada além do Windows e de uma placa de vídeo Nvidia com 
 
 [English](https://github.com/daswer123/xtts-webui/blob/main/README.md)
 
-[Russian](https://github.com/daswer123/xtts-webui/blob/main/README_ru_RU.md)
+[Russian](https://github.com/daswer123/xtts-webui/blob/main/README.ru.md)
 
 [Português](https://github.com/daswer123/xtts-webui/blob/main/README_pt-BR.md)
 
