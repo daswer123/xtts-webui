@@ -1,0 +1,15 @@
+# Optional plugin dependencies for XTTS-WebUI v2.0.0
+# Install only what you need, or install all plugins with:
+#   pip install -r requirements-plugins.txt
+
+# Voice2Voice (RVC & OpenVoice)
+rvc-python>=0.2.0
+openvoice-cli>=0.0.6
+
+# Audio Translate (Whisper transcription + text translation)
+faster-whisper>=1.0.1
+translators>=5.9.0
+
+# Audio post-processing & denoising
+noisereduce>=3.0.0
+soundfile>=0.12.1

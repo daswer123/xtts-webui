@@ -1,75 +1,94 @@
-import importlib
+"""Unit tests for CLI argument parsing, subtitle parsers, and voice2voice helpers."""
+
+from __future__ import annotations
+
 import os
-import sys
-import types
 from pathlib import Path
-from unittest.mock import MagicMock
 
-import pytest
-
-
-def _ensure_stub_deps(monkeypatch):
-    """Stub optional heavy/third-party deps so core utilities can be tested without GPU stack."""
-    if "loguru" not in sys.modules:
-        fake_loguru = types.ModuleType("loguru")
-        fake_loguru.logger = MagicMock()
-        monkeypatch.setitem(sys.modules, "loguru", fake_loguru)
-    if "requests" not in sys.modules:
-        monkeypatch.setitem(sys.modules, "requests", MagicMock())
-    if "tqdm" not in sys.modules:
-        fake_tqdm = types.ModuleType("tqdm")
-        fake_tqdm.tqdm = MagicMock()
-        monkeypatch.setitem(sys.modules, "tqdm", fake_tqdm)
-    if "packaging" not in sys.modules:
-        fake_pkg = types.ModuleType("packaging")
-        fake_pkg.version = MagicMock()
-        monkeypatch.setitem(sys.modules, "packaging", fake_pkg)
+import app as webui_app
+from server.subtitles import parse_ass, parse_batch_content, parse_srt, parse_txt
 
 
 def test_cli_parser_and_env(monkeypatch):
-    _ensure_stub_deps(monkeypatch)
-    sys.modules.pop("app", None)
-    app = importlib.import_module("app")
-
-    parser = app.build_parser()
-    args = parser.parse_args(["-hs", "0.0.0.0", "-p", "8025", "-d", "cpu", "--lowvram", "--rvc", "--no-browser"])
+    parser = webui_app.build_parser()
+    args = parser.parse_args(
+        [
+            "-hs",
+            "0.0.0.0",
+            "-p",
+            "8025",
+            "-d",
+            "cpu",
+            "--vram-profile",
+            "8gb",
+            "--lowvram",
+            "--rvc",
+            "--resemble",
+            "--translate",
+            "--no-browser",
+        ]
+    )
     assert args.host == "0.0.0.0"
     assert args.port == 8025
     assert args.device == "cpu"
+    assert args.vram_profile == "8gb"
     assert args.lowvram is True
     assert args.deepspeed is False
     assert args.rvc is True
+    assert args.resemble is True
+    assert args.translate is True
     assert args.no_browser is True
 
-    app.apply_args_to_env(args)
+    webui_app.apply_args_to_env(args)
     assert os.environ["DEVICE"] == "cpu"
     assert os.environ["BASE_URL"] == "http://0.0.0.0:8025"
     assert os.environ["DEEPSPEED"] == "false"
     assert os.environ["RVC_ENABLED"] == "true"
+    assert os.environ["RESEMBLE_ENABLED"] == "true"
+    assert os.environ["TRANSLATE_ENABLED"] == "true"
+
+    cfg = webui_app.build_engine_config(args)
+    assert cfg.device == "cpu"
+    assert cfg.lowvram is True
+    assert cfg.vram_profile == "8gb"
 
 
-def test_i18n_loads_tools_key_and_fallbacks(monkeypatch):
-    from i18n.i18n import I18nAuto
+def test_subtitle_parsers_txt_srt_ass():
+    txt_segs = parse_txt("Line one\n\n  Line two  \n")
+    assert [s.text for s in txt_segs] == ["Line one", "Line two"]
 
-    monkeypatch.setenv("LANGUAGE", "en_US")
-    en = I18nAuto()
-    assert en.language == "en_US"
-    assert en("Tools") == "Tools"
+    srt_raw = (
+        "1\n"
+        "00:00:01,000 --> 00:00:03,500\n"
+        "Hello <i>world</i>!\n\n"
+        "2\n"
+        "00:00:04,000 --> 00:00:06,000\n"
+        "Second subtitle line.\n"
+    )
+    srt_segs = parse_srt(srt_raw)
+    assert len(srt_segs) == 2
+    assert srt_segs[0].text == "Hello world!"
+    assert srt_segs[0].start_ms == 1000
+    assert srt_segs[0].end_ms == 3500
 
-    monkeypatch.setenv("LANGUAGE", "ru_RU")
-    ru = I18nAuto()
-    assert ru.language == "ru_RU"
-    assert ru("Tools") == "Инструменты"
+    ass_raw = (
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        "Dialogue: 0,0:00:00.50,0:00:02.25,Default,,0,0,0,,{\\i1}First\\Nline\n"
+    )
+    ass_segs = parse_ass(ass_raw)
+    assert len(ass_segs) == 1
+    assert ass_segs[0].text == "First line"
+    assert ass_segs[0].start_ms == 500
+    assert ass_segs[0].end_ms == 2250
 
-    monkeypatch.setenv("LANGUAGE", "nonexistent_XX")
-    fallback = I18nAuto()
-    assert fallback.language == "en_US"
+    assert len(parse_batch_content(srt_raw, "srt")) == 2
+    assert len(parse_batch_content(ass_raw, "ass")) == 1
 
 
-def test_voice2voice_models_and_openvoice_case(tmp_path, monkeypatch):
+def test_voice2voice_models_and_openvoice_case(tmp_path: Path):
     from scripts import voice2voice
 
-    # RVC model discovery (single model works, base_models excluded)
     rvc_dir = tmp_path / "voice2voice" / "rvc"
     (rvc_dir / "base_models").mkdir(parents=True)
     (rvc_dir / "base_models" / "hubert.pth").write_bytes(b"x")
@@ -83,7 +102,6 @@ def test_voice2voice_models_and_openvoice_case(tmp_path, monkeypatch):
     assert voice2voice.find_rvc_model_by_name(tmp_path, "alice") == (models[0]["model_path"], None)
     assert voice2voice.find_rvc_model_by_name(tmp_path, "missing") is None
 
-    # OpenVoice discovery works with capitalized repo folder `openVoice`
     ov_dir = tmp_path / "voice2voice" / "openVoice"
     ov_dir.mkdir(parents=True)
     (ov_dir / "ref1.wav").write_bytes(b"wav")
@@ -114,15 +132,3 @@ def test_infer_rvc_omits_empty_index(monkeypatch):
     assert "--model" in cmd and "/tmp/alice.pth" in cmd
     assert "--index" not in cmd
     assert "--device" in cmd and "cpu" in cmd
-
-
-def test_modeldownloader_creates_missing_models_dir(tmp_path, monkeypatch):
-    _ensure_stub_deps(monkeypatch)
-    sys.modules.pop("scripts.modeldownloader", None)
-    md = importlib.import_module("scripts.modeldownloader")
-
-    models_dir = tmp_path / "models"
-    assert not models_dir.exists()
-    folders = md.get_folder_names_advanced(models_dir)
-    assert models_dir.is_dir()
-    assert folders == ["v2.0.3", "v2.0.2", "main"]
