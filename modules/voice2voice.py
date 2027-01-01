@@ -401,10 +401,9 @@ def infer_openvoice_audio(openvoice_audio_single, openvoice_audio_batch, openvoi
 
     elif openvoice_audio_single:
         temp_dir = Path.cwd() / "output"
-        filename_openvoice = Path(ref_voice_opvoice_path).stem
-        output_filename = temp_dir / \
-            f"openvoice_{filename_openvoice}_{datetime.now().strftime(DATE_FORMAT)}.wav"
+        temp_dir.mkdir(parents=True, exist_ok=True)
 
+        ref_voice_opvoice_path = None
         if openvoice_voice_ref_list.startswith(SPEAKER_PREFIX):
             speaker_wav = openvoice_voice_ref_list.split("/")[-1]
             ref_voice_opvoice_path = get_reference_path(
@@ -414,6 +413,9 @@ def infer_openvoice_audio(openvoice_audio_single, openvoice_audio_batch, openvoi
                 Path.cwd(), openvoice_voice_ref_list)
 
         if ref_voice_opvoice_path:
+            filename_openvoice = Path(ref_voice_opvoice_path).stem
+            output_filename = temp_dir / \
+                f"openvoice_{filename_openvoice}_{datetime.now().strftime(DATE_FORMAT)}.wav"
             infer_openvoice(
                 input_path=input_file, ref_path=ref_voice_opvoice_path, output_path=output_filename)
             output_audio = output_filename
@@ -594,8 +596,8 @@ def switch_visible_mode3_params(translate_audio_mode):
 
 def check_whisper_cpu(translate_whisper_device):
     if translate_whisper_device == "cpu":
-        return gr.Radio(choices=["float16"],value="float16",label="compute type")
-    return gr.Radio(label="Compute Type",choices=["int8","float16"],value="float16",info="change to 'int8' if low on GPU mem (may reduce accuracy)")
+        return gr.Radio(choices=["int8", "float32"], value="int8", label="Compute Type")
+    return gr.Radio(label="Compute Type", choices=["int8", "float16"], value="float16", info="change to 'int8' if low on GPU mem (may reduce accuracy)")
 
 translate_whisper_device.change(fn=check_whisper_cpu,inputs=[translate_whisper_device],outputs=[translate_whisper_compute_time])
 

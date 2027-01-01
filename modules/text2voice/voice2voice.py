@@ -20,12 +20,11 @@ def update_openvoice_ref_list(opvoice_ref_list, opvoice_show_speakers):
 
 
 def select_rvc_model(rvc_settings_model_name):
-    mode_path, index_path = find_rvc_model_by_name(
-        this_dir, rvc_settings_model_name)
-
-    # print(mode_path,index_path)
-    if mode_path:
-        return mode_path, index_path
+    result = find_rvc_model_by_name(this_dir, rvc_settings_model_name)
+    if not result:
+        return "", ""
+    mode_path, index_path = result
+    return mode_path or "", index_path or ""
 
 
 def update_rvc_model(rvc_settings_model_name):

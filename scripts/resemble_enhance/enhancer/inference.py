@@ -26,7 +26,8 @@ def load_enhancer(run_dir, device):
     hp = HParams.load(run_dir)
     enhancer = Enhancer(hp)
     path = run_dir / "ds" / "G" / "default" / "mp_rank_00_model_states.pt"
-    state_dict = torch.load(path, map_location="cpu")["module"]
+    from scripts.torch_compat import safe_torch_load
+    state_dict = safe_torch_load(path, map_location="cpu")["module"]
     enhancer.load_state_dict(state_dict)
     enhancer.eval()
     enhancer.to(device)

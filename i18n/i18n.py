@@ -1,23 +1,36 @@
 import json
 import locale
 import os
+from pathlib import Path
+
+LOCALE_DIR = Path(__file__).resolve().parent / "locale"
 
 
 def load_language_list(language):
-    with open(f"./i18n/locale/{language}.json", "r", encoding="utf-8") as f:
+    with open(LOCALE_DIR / f"{language}.json", "r", encoding="utf-8") as f:
         language_list = json.load(f)
     return language_list
 
 
-class I18nAuto:
-    def __init__(self):
-        language = os.getenv("LANGUAGE", "Auto")
+def _detect_system_language():
+    try:
+        lang = locale.getlocale()[0]
+    except Exception:
+        lang = None
+    if not lang:
+        lang = os.getenv("LC_ALL") or os.getenv("LANG") or ""
+        lang = lang.split(".")[0]
+    return lang or "en_US"
 
-        if language in ["Auto", None]:
-            language = locale.getdefaultlocale()[
-                0
-            ]  # getlocale can't identify the system's language ((None, None))
-        if not os.path.exists(f"./i18n/locale/{language}.json"):
+
+class I18nAuto:
+    def __init__(self, language=None):
+        if language is None:
+            language = os.getenv("LANGUAGE", "Auto")
+
+        if language in ["Auto", None, ""]:
+            language = _detect_system_language()
+        if not (LOCALE_DIR / f"{language}.json").exists():
             language = "en_US"
         self.language = language
         self.language_map = load_language_list(language)

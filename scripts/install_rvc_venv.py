@@ -1,25 +1,45 @@
 import os
 import subprocess
 import sys
-import platform
+from pathlib import Path
 
-# Create a virtual environment rvc_venv inside the venv folder
-subprocess.run([sys.executable, "-m", "venv", "venv/rvc_venv"])
 
-if sys.platform == "win32":  # Если операционная система - Windows.
-    activate_script = "venv\\rvc_venv\\Scripts\\activate"
-    commands_after_activation = [
-        f"{activate_script} && pip install rvc-python",
-        f"{activate_script} && pip install openvoice-cli",
-        f"{activate_script} && pip install torch==2.1.1+cu118 torchaudio==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118"
+def get_rvc_venv_python(base_dir: Path | str = Path("venv") / "rvc_venv") -> Path:
+    base = Path(base_dir)
+    if sys.platform == "win32":
+        return base / "Scripts" / "python.exe"
+    return base / "bin" / "python"
+
+
+def install_rvc_venv(venv_dir: str = "venv/rvc_venv") -> None:
+    venv_path = Path(venv_dir)
+    if not venv_path.exists():
+        subprocess.run([sys.executable, "-m", "venv", str(venv_path)], check=True)
+
+    rvc_python = str(get_rvc_venv_python(venv_path))
+    commands = [
+        [rvc_python, "-m", "pip", "install", "--upgrade", "pip"],
+        [rvc_python, "-m", "pip", "install", "rvc-python>=0.2.0", "openvoice-cli>=0.0.6"],
     ]
-else:  # For Unix-like systems
-    activate_script = "venv\\rvc_venv\\bin\\activate"
-    commands_after_activation = [
-        f"source {activate_script} && pip install rvc-python",
-        f"source {activate_script} && pip install openvoice-cli",
-        f"source {activate_script} && pip install torch==2.1.1+cu118 torchaudio==2.1.1+cu118 --index-url https://download.pytorch.org/whl/cu118"
-    ]
 
-for command in commands_after_activation:
-    subprocess.run(command, shell=True)
+    torch_index_url = os.getenv("XTTS_TORCH_INDEX_URL", "").strip()
+    if torch_index_url:
+        commands.append(
+            [
+                rvc_python,
+                "-m",
+                "pip",
+                "install",
+                "torch",
+                "torchaudio",
+                "--index-url",
+                torch_index_url,
+            ]
+        )
+
+    for cmd in commands:
+        subprocess.run(cmd, check=True)
+
+
+if __name__ == "__main__":
+    install_rvc_venv()

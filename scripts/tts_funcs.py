@@ -1,5 +1,8 @@
 # tts.py
 
+from scripts.torch_compat import patch_torch_load
+patch_torch_load()
+
 import torch
 import torchaudio
 
@@ -9,7 +12,7 @@ from TTS.tts.configs.xtts_config import XttsConfig
 from TTS.tts.models.xtts import Xtts
 from pathlib import Path
 
-from scripts.modeldownloader import download_model, check_tts_version
+from scripts.modeldownloader import download_model, is_package_installed
 
 from loguru import logger
 import os
@@ -73,12 +76,12 @@ class TTSWrapper:
             "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "main"]
 
         self.create_directories()
-        check_tts_version()
 
     def unload_model(self):
         self.model = None
         self.model_loaded = False
-        torch.cuda.empty_cache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         logger.info("Model unloaded")
 
     def load_model(self, this_dir):
@@ -124,8 +127,12 @@ class TTSWrapper:
 
         config.load_json(str(config_path))
 
+        use_deepspeed = USE_DEEPSPEED and is_package_installed("deepspeed")
+        if USE_DEEPSPEED and not use_deepspeed:
+            logger.warning("DeepSpeed requested but not installed; falling back to standard inference.")
+
         self.model = Xtts.init_from_config(config)
-        self.model.load_checkpoint(config, use_deepspeed=USE_DEEPSPEED,speaker_file_path=speaker_file, checkpoint_dir=str(checkpoint_dir))
+        self.model.load_checkpoint(config, use_deepspeed=use_deepspeed, speaker_file_path=speaker_file, checkpoint_dir=str(checkpoint_dir))
         self.model_loaded = True
         self.model.to(self.device)
 
@@ -143,37 +150,6 @@ class TTSWrapper:
             if self.device == 'cpu':
                 # Clearing the cache to free up VRAM
                 torch.cuda.empty_cache()
-
-    def get_or_create_latents(self, speaker_wav):
-        if speaker_wav not in self.latents_cache:
-            gpt_cond_latent, speaker_embedding = self.model.get_conditioning_latents(
-                speaker_wav)
-            self.latents_cache[speaker_wav] = (
-                gpt_cond_latent, speaker_embedding)
-        return self.latents_cache[speaker_wav]
-
-    def create_latents_for_all(self):
-        speakers_list = self.get_speakers()
-
-        for speaker_name in speakers_list:
-            speaker_wav = os.path.join(
-                self.speaker_folder, speaker_name+".wav")
-
-            self.get_or_create_latents(speaker_wav)
-
-        logger.info(f"Latents created for all {len(speakers_list)} speakers.")
-
-    def create_directories(self):
-        directories = [self.output_folder, self.speaker_folder]
-
-        for sanctuary in directories:
-            # List of folders to be checked for existence
-            absolute_path = os.path.abspath(os.path.normpath(sanctuary))
-
-            if not os.path.exists(absolute_path):
-                # If the folder does not exist, create it
-                os.makedirs(absolute_path)
-                print(f"Folder in the path {absolute_path} has been created")
 
     def get_inbuild_voices(self):
         return inbuild_speakers
@@ -342,7 +318,7 @@ class TTSWrapper:
             repetition_penalty=options["repetition_penalty"],
             top_k=options["top_k"],
             top_p=options["top_p"],
-            enable_text_splitting=True,
+            enable_text_splitting=options.get("sentence_split", True),
             speed=options["speed"]
         )
 

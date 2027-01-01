@@ -101,7 +101,7 @@ with gr.Row():
                 show_ref_speaker_from_list = gr.Checkbox(
                     value=False, label=i18n("Show reference sample"), info=i18n("This option will allow you to listen to your reference sample"))
                 show_inbuildstudio_speaker = gr.Checkbox(
-                    value=False, label=i18n("Show in list avalible speakers inbuild speakers"), info=i18n("This option will allow you to add pre-prepared voices from coqua studio to the list of available voices"))
+                    value=False, label=i18n("Show built-in voices in the list of available speakers"), info=i18n("This option will allow you to add pre-prepared voices from coqua studio to the list of available voices"))
                 update_ref_speaker_list_btn = gr.Button(
                     value=i18n("Update"), elem_classes="speaker-update__btn")
             ref_speaker_example = gr.Audio(
@@ -144,13 +144,15 @@ with gr.Row():
 
           with gr.Tab("Silero", render=False):
                 with gr.Column():
-                    
-                    # Get Data
-                    silero_avalible_models = list(SILERO.get_available_models()["ru"])
-                    silero_avalible_speakers = list(SILERO.get_available_speakers())
-                    silero_avalible_sample_rate = list(SILERO.get_available_sample_rates())
-                    
-                    print(silero_avalible_speakers)
+                    # Lazy defaults so startup does not require internet access
+                    if SILERO is not None:
+                        silero_avalible_models = list(SILERO.get_available_models()["ru"])
+                        silero_avalible_speakers = list(SILERO.get_available_speakers())
+                        silero_avalible_sample_rate = list(SILERO.get_available_sample_rates())
+                    else:
+                        silero_avalible_models = ["v4_ru"]
+                        silero_avalible_speakers = ["aidar", "baya", "kseniya", "xenia", "eugene"]
+                        silero_avalible_sample_rate = [8000, 24000, 48000]
             
                     silero_language = gr.Dropdown(label=i18n("Language Silero"), choices=["ru", "en", "de", "es", "fr", "ba", "xal", "tt", "uz", "ua", "indic"], value="ru")
                     silero_models = gr.Dropdown(label=i18n("Model"), choices=silero_avalible_models, value=silero_avalible_models[0])
@@ -180,7 +182,7 @@ with gr.Row():
             rvc_models = []
             current_rvc_model = ""
             rvc_models_full = get_rvc_models(this_dir)
-            if len(rvc_models_full) > 1:
+            if rvc_models_full:
                 current_rvc_model = rvc_models_full[0]["model_name"]
                 for rvc_model in rvc_models_full:
                     rvc_models.append(rvc_model["model_name"])

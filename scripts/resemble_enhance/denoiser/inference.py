@@ -16,7 +16,8 @@ def load_denoiser(run_dir, device):
     hp = HParams.load(run_dir)
     denoiser = Denoiser(hp)
     path = run_dir / "ds" / "G" / "default" / "mp_rank_00_model_states.pt"
-    state_dict = torch.load(path, map_location="cpu")["module"]
+    from scripts.torch_compat import safe_torch_load
+    state_dict = safe_torch_load(path, map_location="cpu")["module"]
     denoiser.load_state_dict(state_dict)
     denoiser.eval()
     denoiser.to(device)

@@ -2,8 +2,18 @@ import shutil
 from tqdm import tqdm
 import gradio as gr
 from datetime import datetime
-import translators as ts
 from pydub import AudioSegment
+
+def _translate_text_lazy(query_text, translator, from_language, to_language):
+    # Avoid region-detection network calls / interactive prompts during app startup
+    os.environ.setdefault("translators_default_region", "EN")
+    import translators as ts
+    return ts.translate_text(
+        query_text=query_text,
+        translator=translator,
+        from_language=from_language,
+        to_language=to_language,
+    )
 
 import torch
 import torchaudio
@@ -28,7 +38,6 @@ import random
 import pysubs2
 
 import deepl
-from xtts_webui import deepl_auth_key_textbox,deepl_api_key
 
 from pydub import AudioSegment
 
@@ -575,7 +584,7 @@ def translate_and_get_voice(this_dir, filename, xtts, mode, whisper_model,whispe
                   text_to_syntez = text_to_syntez.text
                   print("Deepl:",text_to_syntez)
               else:
-                text_to_syntez = ts.translate_text(
+                text_to_syntez = _translate_text_lazy(
                     query_text=merged_text, translator=text_translator, from_language=source_lang, to_language=target_lang)
             #   print(f"[{segment.start:.2f}s -> {segment.end:.2f}s] {text_to_syntez}")
           else:
@@ -781,7 +790,7 @@ def translate_advance_stage1(this_dir, filename, xtts, mode,whisper_model,whispe
                   text_to_syntez = text_to_syntez.text
                   print("Deepl:",text_to_syntez)
               else:
-                text_to_syntez = ts.translate_text(
+                text_to_syntez = _translate_text_lazy(
                     query_text=merged_text, translator=text_translator, from_language=source_lang, to_language=target_lang)
             #   print(f"[{segment.start:.2f}s -> {segment.end:.2f}s] {text_to_syntez}")
         else:

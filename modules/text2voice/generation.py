@@ -404,7 +404,7 @@ def generate_audio(
           
           os.makedirs(sub_dirname, exist_ok=True)
           for file_path in files:
-            with open(file_path, encoding="utf-8", mode="r") as f:
+            with open(file_path, encoding="utf-8", mode="r", errors="replace") as f:
                 text = f.read()
 
                 if language_auto_detect:
@@ -421,7 +421,7 @@ def generate_audio(
                         this_dir,text, lang_code, ref_speaker_wav, options, output_file_path)
                 
                 if voice_engine == "SILERO":
-                    output_file = SILERO.tts(text, output_file_path)
+                    output_file = get_silero_tts().tts(text, output_file_path)
                     output_file = output_file_path
                     
                 if voice_engine == "YANDEX_API":
@@ -548,7 +548,7 @@ def generate_audio(
         status_message = f"Done, generation saved in {batch_dirname}"
 
         for file_path in tqdm_object:
-            with open(file_path, encoding="utf-8", mode="r") as f:
+            with open(file_path, encoding="utf-8", mode="r", errors="replace") as f:
                 text = f.read()
 
                 if language_auto_detect:
@@ -569,7 +569,7 @@ def generate_audio(
                     # Add timestamp
                     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                     output_file_path = f"{filename}_{timestamp}_{additional_text}_{speaker_value_text}.{output_type}"
-                    output_file = SILERO.tts(text, output_file_path)
+                    output_file = get_silero_tts().tts(text, output_file_path)
                     output_file = output_file_path
                     
                 if voice_engine == "YANDEX_API":
@@ -672,7 +672,7 @@ def generate_audio(
         # Add timestamp
         output_file_path = f"output/{additional_text}_({timestamp})_YANDEX_API.wav"
     
-    while os.path.exists(os.path.join('output', output_file_path)):
+    while os.path.exists(os.path.join(OUTPUT_FOLDER, output_file_path)):
         count += 1
         output_file_path = f"{additional_text}_({count})_{speaker_value_text}.{output_type}"
         
@@ -694,7 +694,7 @@ def generate_audio(
         output_file = XTTS.process_tts_to_file(this_dir, text, lang_code, ref_speaker_wav, options, output_file_path)
                 
     if voice_engine == "SILERO":
-        output_file = SILERO.tts(text, output_file_path)
+        output_file = get_silero_tts().tts(text, output_file_path)
         output_file = output_file_path
         
     if voice_engine == "YANDEX_API":

@@ -59,15 +59,21 @@ def install_deepspeed_based_on_python_version():
                 deepspeed_link = py311_win
 
             else:
-                logger.error("Unsupported Python version on Windows.")
+                logger.warning(
+                    "No prebuilt DeepSpeed wheel for Windows on Python "
+                    f"{python_version.major}.{python_version.minor}. "
+                    "DeepSpeed is optional — continuing without it."
+                )
 
-        # Assuming Linux/MacOS otherwise (add specific checks if necessary)
         else:
-            deepspeed_link = 'deepspeed==0.11.2'
+            deepspeed_link = 'deepspeed'
 
         if deepspeed_link:
             logger.info("Installing DeepSpeed...")
-            install_package(deepspeed_link)
+            try:
+                install_package(deepspeed_link)
+            except Exception as exc:
+                logger.warning(f"Failed to install DeepSpeed ({exc}); continuing without it.")
 
     # else:
         #  logger.info("'deepspeed' already installed.")
@@ -159,10 +165,7 @@ def get_folder_names_advanced(directory):
     # Список специфических названий папок для добавления при необходимости
     specific_folders = ["v2.0.3", "v2.0.2", "main"]
 
-    # Убедиться, что предоставленный путь является действительной директорией
-    if not os.path.isdir(directory):
-        raise ValueError(
-            f"The provided path '{directory}' is not a valid directory.")
+    os.makedirs(directory, exist_ok=True)
 
     # Получить список всех подпапок в данной директории
     folder_names = [name for name in os.listdir(

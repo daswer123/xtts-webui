@@ -1,7 +1,9 @@
 
+from scripts.torch_compat import patch_torch_load
+patch_torch_load()
+
 from scripts.modeldownloader import get_folder_names_advanced
 from scripts.tts_funcs import TTSWrapper
-from silero_tts.silero_tts import SileroTTS
 
 import os
 import gradio as gr
@@ -23,7 +25,7 @@ SPEAKER_FOLDER = os.getenv('SPEAKER', 'speakers')
 BASE_URL = os.getenv('BASE_URL', '127.0.0.1:8020')
 MODEL_SOURCE = os.getenv("MODEL_SOURCE", "local")
 LOWVRAM_MODE = os.getenv("LOWVRAM_MODE") == 'true'
-USE_DEEPSPEED = os.getenv("DEEPSPEED", "true") == 'true'
+USE_DEEPSPEED = os.getenv("DEEPSPEED", "false") == 'true'
 MODEL_VERSION = os.getenv("MODEL_VERSION", "v2.0.2")
 WHISPER_VERSION = os.getenv("WHISPER_VERSION", "none")
 
@@ -56,8 +58,16 @@ reversed_supported_languages = {
 reversed_supported_languages_list = list(reversed_supported_languages.keys())
 supported_languages_list = list(supported_languages.keys())
 
-# INIT SILERO TTS 
-SILERO = SileroTTS(language="ru", model_id="v4_ru")
+# Lazy Silero TTS (avoids network calls on startup when offline; tab is disabled by default)
+SILERO = None
+
+
+def get_silero_tts():
+    global SILERO
+    if SILERO is None:
+        from silero_tts.silero_tts import SileroTTS
+        SILERO = SileroTTS(language="ru", model_id="v4_ru")
+    return SILERO
 
 # INIT MODEL
 XTTS = TTSWrapper(OUTPUT_FOLDER, SPEAKER_FOLDER, LOWVRAM_MODE,
@@ -96,8 +106,8 @@ with gr.Blocks(css=css) as demo:
     with gr.Tab(i18n("Train"),render=False):
         from parts.train import *
 
-    with gr.Tab(i18n("Instuments")):
-        from parts.instuments import *
+    with gr.Tab(i18n("Tools")):
+        from parts.tools import *
 
     
     # LOAD FUNCTIONS AND HANDLERS
